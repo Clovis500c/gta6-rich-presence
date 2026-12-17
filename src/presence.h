@@ -86,7 +86,7 @@ struct Config {
     std::string estimated = "{profile} (estimated)";
     std::string tiers[kTiers] = {"Professional", "Hardened", "Violent", "Psycho", "Irredeemable"};
     // Linked, not copied: the GTA VI logo on Rockstar Games' site, and Twemoji faces (CC BY 4.0) on jsDelivr.
-    std::string logoImage = "https://www.rockstargames.com/VI/_next/static/media/poster_logo.0gjrky9to8luz.png";
+    std::string logoImage = "https://wsrv.nl/?url=www.rockstargames.com/VI/_next/static/media/poster_logo.0gjrky9to8luz.png&cx=315&cy=394&cw=1130&ch=1130&precrop&w=512&output=png";
     std::string logoText = "Grand Theft Auto VI";
     std::string tierImages[kTiers] = {TWEMOJI "1f607.png", TWEMOJI "1f610.png", TWEMOJI "1f620.png",
                                       TWEMOJI "1f608.png", TWEMOJI "1f47f.png"};

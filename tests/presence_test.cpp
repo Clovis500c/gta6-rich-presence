@@ -66,7 +66,7 @@ int main() {
     std::string j = rp::activityJson(g, c, 1797500000);
     expectHas(j, "\"details\":\"Lucia · Little Cuba, Vice City\"", "details");
     expectHas(j, "\"state\":\"Psycho · Wanted ★★★☆☆\"", "state with the game's profile");
-    expectHas(j, "\"large_image\":\"https://www.rockstargames.com/VI/", "the GTA VI logo");
+    expectHas(j, "\"large_image\":\"https://wsrv.nl/?url=www.rockstargames.com/VI/", "the GTA VI logo");
     expectHas(j, "1f608.png\",\"small_text\":\"Lucia: Psycho\"", "profile face and hover text");
     expectHas(j, "\"timestamps\":{\"start\":1797500000}", "elapsed time");
 

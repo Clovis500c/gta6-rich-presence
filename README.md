@@ -18,7 +18,7 @@ The large picture is the GTA VI logo. The small picture is a face for the curren
 - Shows the wanted level (`GET_PLAYER_WANTED_LEVEL`) as stars.
 - Shows the criminal profile tier (Professional to Psycho). Until the game's real stat is found, this is an estimate. See [Criminal profile](#criminal-profile).
 - Shows elapsed time.
-- Large picture: the GTA VI logo, linked from Rockstar Games' website. It is not copied into this repository.
+- Large picture: the GTA VI logo, linked from Rockstar Games' website and cropped to a square on the fly by the free image proxy [wsrv.nl](https://wsrv.nl), so Discord does not cut it. It is not copied into this repository.
 - Small picture: one face per criminal profile tier (Twemoji, CC BY 4.0, linked from jsDelivr).
 - Works under the VODKA launcher, and under larp, VIctory, darner, or any other layer ViceHook supports.
 
