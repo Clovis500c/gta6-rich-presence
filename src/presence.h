@@ -69,7 +69,7 @@ inline int tierOf(float heat) { return std::min(kTiers - 1, static_cast<int>(hea
 // ---------------------------------------------------------------------------
 // Settings: GTA6RichPresence.ini, read as UTF-8 (GetPrivateProfileString would read it as ANSI and break "★").
 // ---------------------------------------------------------------------------
-#define TWEMOJI "https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/72x72/"
+#define FACES "https://cdn.jsdelivr.net/gh/Clovis500c/gta6-rich-presence@main/assets/profile/"
 
 struct Config {
     std::string clientId;
@@ -86,11 +86,12 @@ struct Config {
     std::string estimated = "{profile} (estimated)";
     // The game's own names (its text tables). Sadistic is in the game's list but not in its tutorial.
     std::string tiers[kTiers] = {"Professional", "Hardened", "Violent", "Sadistic", "Psycho", "Irredeemable"};
-    // Linked, not copied: the GTA VI logo on Rockstar Games' site, and Twemoji faces (CC BY 4.0) on jsDelivr.
+    // Linked: the GTA VI logo on Rockstar Games' site, and the game's own profile faces (from its HUD, in assets/profile)
+    // through jsDelivr.
     std::string logoImage = "https://wsrv.nl/?url=www.rockstargames.com/VI/_next/static/media/poster_logo.0gjrky9to8luz.png&cx=315&cy=394&cw=1130&ch=1130&precrop&w=512&output=png";
     std::string logoText = "Grand Theft Auto VI";
-    std::string tierImages[kTiers] = {TWEMOJI "1f607.png", TWEMOJI "1f610.png", TWEMOJI "1f620.png",
-                                      TWEMOJI "1f92c.png", TWEMOJI "1f608.png", TWEMOJI "1f47f.png"};
+    std::string tierImages[kTiers] = {FACES "professional.png", FACES "hardened.png", FACES "violent.png",
+                                      FACES "sadistic.png",     FACES "psycho.png",   FACES "irredeemable.png"};
     // The game keeps the profile ("temperament") as a number per lead, which native 0x6FD083FFCF8D1155 returns.
     // Its own table turns it into a name (data.rpf): 4 Professional, 3 Hardened, 2 Violent, 1 Sadistic,
     // 7 Psycho (also 0), 5 Irredeemable. 6 is what it returns for a lead it has no profile for.
@@ -103,7 +104,7 @@ struct Config {
     bool showElapsed = true;
 };
 
-#undef TWEMOJI
+#undef FACES
 
 inline std::string trim(const std::string& s) {
     size_t a = s.find_first_not_of(" \t\r\n"), b = s.find_last_not_of(" \t\r\n");

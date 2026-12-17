@@ -16,11 +16,12 @@ material, under its own licence.
 
 ## Linked, not included
 
-The plugin's default settings point Discord to images hosted by others. None of them is in this repository.
+The plugin's default settings point Discord to these images:
 
-- The Grand Theft Auto VI logo, on Rockstar Games' website. Grand Theft Auto and the GTA VI logo are trademarks and
-  copyright of Take-Two Interactive Software, Inc. / Rockstar Games.
-- Twemoji graphics by Twitter, Inc. and other contributors, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/),
-  served by jsDelivr from https://github.com/jdecked/twemoji.
+- The Grand Theft Auto VI logo, on Rockstar Games' website. It is not in this repository. Grand Theft Auto and the
+  GTA VI logo are trademarks and copyright of Take-Two Interactive Software, Inc. / Rockstar Games.
+- The criminal profile faces in `assets/profile`, exported from Grand Theft Auto VI's HUD. They are the copyright of
+  Take-Two Interactive Software, Inc. / Rockstar Games. They are not covered by this project's GPL licence, and are
+  here only so Discord can show them.
 
 This project is not affiliated with or endorsed by Rockstar Games or Take-Two Interactive.

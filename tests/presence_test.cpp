@@ -67,7 +67,7 @@ int main() {
     expectHas(j, "\"details\":\"Lucia · Little Cuba, Vice City\"", "details");
     expectHas(j, "\"state\":\"Violent · Wanted ★★★☆☆\"", "state with the game's profile");
     expectHas(j, "\"large_image\":\"https://wsrv.nl/?url=www.rockstargames.com/VI/", "the GTA VI logo");
-    expectHas(j, "1f620.png\",\"small_text\":\"Lucia: Violent\"", "profile face and hover text");
+    expectHas(j, "violent.png\",\"small_text\":\"Lucia: Violent\"", "profile face and hover text");
     // The game's numbers, as its own table names them.
     const char* names[] = {"Psycho", "Sadistic", "Violent", "Hardened", "Professional", "Irredeemable", "", "Psycho"};
     for (int v = 0; v < 8; v++) {
@@ -87,7 +87,7 @@ int main() {
     g.character = 0;
     j = rp::activityJson(g, c, 0);
     expectHas(j, "\"details\":\"Someone else · Little Cuba, Vice City\"", "another model");
-    expectHas(j, "1f607.png", "the best tier's face");
+    expectHas(j, "professional.png", "the best tier's face");
 
     rp::Snapshot loading;
     j = rp::activityJson(loading, c, 0);

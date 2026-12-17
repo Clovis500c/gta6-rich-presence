@@ -9,7 +9,7 @@ Violent · Wanted ★★★☆☆
 00:42:17 elapsed
 ```
 
-The large picture is the GTA VI logo. The small picture is a face for the current criminal profile tier. Hovering over it shows "Lucia: Violent".
+The large picture is the GTA VI logo. The small picture is the game's own face for the current criminal profile tier. Hovering over it shows "Lucia: Violent".
 
 ## Features
 
@@ -19,7 +19,7 @@ The large picture is the GTA VI logo. The small picture is a face for the curren
 - Shows the criminal profile (Professional to Irredeemable), read live from the game. See [Criminal profile](#criminal-profile).
 - Shows elapsed time.
 - Large picture: the GTA VI logo, linked from Rockstar Games' website and cropped to a square on the fly by the free image proxy [wsrv.nl](https://wsrv.nl), so Discord does not cut it. It is not copied into this repository.
-- Small picture: one face per criminal profile tier (Twemoji, CC BY 4.0, linked from jsDelivr).
+- Small picture: the game's own face for each criminal profile tier, as its HUD's character switch shows it. They were exported from the game's HUD file (Scaleform vector art) with [JPEXS FFDec](https://github.com/jindrapetrik/jpexs-decompiler), are kept in `assets/profile`, and are linked through jsDelivr.
 - Works under the VODKA launcher, and under larp, VIctory, darner, or any other layer ViceHook supports.
 
 ## Requirements
@@ -132,7 +132,7 @@ GitHub Actions builds and tests every push.
 
 - ViceHook SDK and place list: MIT, Ethan Aldrich / 0x000NULL.
 - Native names: GTA VI NativeDB, CC BY 4.0.
-- Twemoji graphics: CC BY 4.0, by Twitter, Inc. and other contributors (https://github.com/jdecked/twemoji).
+- Criminal profile faces (`assets/profile`): from Grand Theft Auto VI's HUD. They are the copyright of Take-Two Interactive / Rockstar Games and are not covered by this project's licence.
 - GTA VI logo: linked from Rockstar Games' website. It is the trademark and copyright of Take-Two Interactive / Rockstar Games and is not included in this repository.
 
 This project is not affiliated with or endorsed by Rockstar Games or Take-Two Interactive.
