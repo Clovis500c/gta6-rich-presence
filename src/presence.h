@@ -18,7 +18,7 @@ namespace rp {
 
 constexpr uint32_t kJason = 0x072B3FF4u;  // VI_GET_PLAYER_CHARACTER_HASH (ViceHook docs/research/player-model.md)
 constexpr uint32_t kLucia = 0xD058819Fu;
-constexpr int kTiers = 5;  // the criminal profile's tiers, best to worst
+constexpr int kTiers = 6;  // the criminal profile's tiers, best to worst
 
 struct Snapshot {
     bool loading = true;     // loading screen, or no player ped yet
@@ -30,9 +30,9 @@ struct Snapshot {
 };
 
 // ---------------------------------------------------------------------------
-// The criminal profile estimate, used until the game's own profile stat is known (see [criminal_profile] in the .ini
-// and the discovery mode). Shooting, fighting and earning stars heat it up, and it cools down while the player
-// behaves. 0 = professional, 100 = the worst tier. Fed once a second.
+// The criminal profile estimate, used only when the game's own profile can't be read ([criminal_profile] read = 0, or
+// another model than Jason or Lucia). Shooting, fighting and earning stars heat it up, and it cools down while the
+// player behaves. 0 = professional, 100 = the worst tier. Fed once a second.
 // ---------------------------------------------------------------------------
 class ProfileEstimate {
 public:
@@ -84,17 +84,18 @@ struct Config {
     std::string offshore = "Off the coast of Leonida";
     std::string profileText = "{character}: {profile}";
     std::string estimated = "{profile} (estimated)";
-    std::string tiers[kTiers] = {"Professional", "Hardened", "Violent", "Psycho", "Irredeemable"};
+    // The game's own names (its text tables). Sadistic is in the game's list but not in its tutorial.
+    std::string tiers[kTiers] = {"Professional", "Hardened", "Violent", "Sadistic", "Psycho", "Irredeemable"};
     // Linked, not copied: the GTA VI logo on Rockstar Games' site, and Twemoji faces (CC BY 4.0) on jsDelivr.
     std::string logoImage = "https://wsrv.nl/?url=www.rockstargames.com/VI/_next/static/media/poster_logo.0gjrky9to8luz.png&cx=315&cy=394&cw=1130&ch=1130&precrop&w=512&output=png";
     std::string logoText = "Grand Theft Auto VI";
     std::string tierImages[kTiers] = {TWEMOJI "1f607.png", TWEMOJI "1f610.png", TWEMOJI "1f620.png",
-                                      TWEMOJI "1f608.png", TWEMOJI "1f47f.png"};
-    // The game's criminal profile stat: a stat id is its hash and a scope per lead (0 = not known yet).
-    uint32_t profileStat = 0;
-    uint32_t profileScopeJason = 0x25350e5cu, profileScopeLucia = 0xb3634b85u;  // ViceMenu's lead scopes
-    int profileValues[kTiers] = {0, 1, 2, 3, 4};  // the stat's value for each tier
-    bool discovery = false;
+                                      TWEMOJI "1f92c.png", TWEMOJI "1f608.png", TWEMOJI "1f47f.png"};
+    // The game keeps the profile ("temperament") as a number per lead, which native 0x6FD083FFCF8D1155 returns.
+    // Its own table turns it into a name (data.rpf): 4 Professional, 3 Hardened, 2 Violent, 1 Sadistic,
+    // 7 Psycho (also 0), 5 Irredeemable. 6 is what it returns for a lead it has no profile for.
+    bool readProfile = true;
+    int profileValues[kTiers] = {4, 3, 2, 1, 7, 5};
     int maxStars = 5;
     bool showZone = true;
     bool showWanted = true;
@@ -156,20 +157,13 @@ inline Config configFrom(const std::map<std::string, std::string>& ini) {
     str("text.estimated", c.estimated);
     str("images.logo", c.logoImage);
     str("images.logo_text", c.logoText);
-    auto hex = [&](const char* key, uint32_t& v) {
-        auto it = ini.find(key);
-        if (it != ini.end() && !it->second.empty()) v = static_cast<uint32_t>(strtoul(it->second.c_str(), nullptr, 0));
-    };
     for (int i = 0; i < kTiers; i++) {
         str("criminal_profile.tier_" + std::to_string(i), c.tiers[i]);
         str("images.profile_" + std::to_string(i), c.tierImages[i]);
         auto it = ini.find("criminal_profile.value_" + std::to_string(i));
         if (it != ini.end() && !it->second.empty()) c.profileValues[i] = atoi(it->second.c_str());
     }
-    hex("criminal_profile.stat", c.profileStat);
-    hex("criminal_profile.scope_jason", c.profileScopeJason);
-    hex("criminal_profile.scope_lucia", c.profileScopeLucia);
-    flag("criminal_profile.discovery", c.discovery);
+    flag("criminal_profile.read", c.readProfile);
     flag("show.zone", c.showZone);
     flag("show.wanted", c.showWanted);
     flag("show.profile", c.showProfile);
@@ -245,10 +239,11 @@ inline std::string stars(int level, int maxStars) {
     return s;
 }
 
-// The tier of a value of the game's profile stat, -1 for a value no tier has.
+// The tier of the game's profile number, -1 for a number no tier has. 0 is Psycho too, as in the game's table.
 inline int tierOfValue(const Config& c, int64_t value) {
     for (int i = 0; i < kTiers; i++)
         if (c.profileValues[i] == value) return i;
+    if (value == 0) return tierOfValue(c, 7);
     return -1;
 }
 

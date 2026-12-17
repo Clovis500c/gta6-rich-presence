@@ -50,7 +50,7 @@ int main() {
     for (int i = 0; i < 10; i++) e.update(rampage);
     rampage.wanted = 4;
     for (int i = 0; i < 10; i++) e.update(rampage);
-    expect(std::to_string(rp::tierOf(e.heat())), "4", "shooting with 4 stars reaches the worst tier");
+    expect(std::to_string(rp::tierOf(e.heat())), "5", "shooting with 4 stars reaches the worst tier");
     const float hot = e.heat();
     for (int i = 0; i < 120; i++) e.update({});
     if (!(e.heat() < hot - 50)) g_failed++, printf("FAIL the estimate doesn't cool down\n");
@@ -62,12 +62,18 @@ int main() {
     g.wanted = 3;
     g.x = -1146.3f;
     g.y = 77.1f;
-    g.profile = 3;  // read from the game
+    g.profile = rp::tierOfValue(c, 2);  // the game says 2: Violent
     std::string j = rp::activityJson(g, c, 1797500000);
     expectHas(j, "\"details\":\"Lucia · Little Cuba, Vice City\"", "details");
-    expectHas(j, "\"state\":\"Psycho · Wanted ★★★☆☆\"", "state with the game's profile");
+    expectHas(j, "\"state\":\"Violent · Wanted ★★★☆☆\"", "state with the game's profile");
     expectHas(j, "\"large_image\":\"https://wsrv.nl/?url=www.rockstargames.com/VI/", "the GTA VI logo");
-    expectHas(j, "1f608.png\",\"small_text\":\"Lucia: Psycho\"", "profile face and hover text");
+    expectHas(j, "1f620.png\",\"small_text\":\"Lucia: Violent\"", "profile face and hover text");
+    // The game's numbers, as its own table names them.
+    const char* names[] = {"Psycho", "Sadistic", "Violent", "Hardened", "Professional", "Irredeemable", "", "Psycho"};
+    for (int v = 0; v < 8; v++) {
+        const int t = rp::tierOfValue(c, v);
+        expect(t < 0 ? "" : c.tiers[t], names[v], ("game value " + std::to_string(v)).c_str());
+    }
     expectHas(j, "\"timestamps\":{\"start\":1797500000}", "elapsed time");
 
     g.character = rp::kJason;
@@ -94,15 +100,15 @@ int main() {
     auto ini = rp::parseIni(
         "\xEF\xBB\xBF; comment\n[discord]\nclient_id = 123456789012345678\n\n[text]\ndetails = Joue {character}\n"
         "state = {zone} · {wanted}\nwanted_some = Recherché {level}/5\n[show]\nzone = 1\nelapsed = 0\n"
-        "[images]\nlogo =\n[criminal_profile]\nstat = 0x1234ABCD\nvalue_3 = 7\ntier_3 = Psychopathe\n");
+        "[images]\nlogo =\n[criminal_profile]\nread = 0\nvalue_4 = 9\ntier_4 = Psychopathe\n");
     rp::Config c2 = rp::configFrom(ini);
     expect(c2.clientId, "123456789012345678", "client id");
-    expect(std::to_string(c2.profileStat), std::to_string(0x1234ABCDu), "profile stat in hex");
-    expect(std::to_string(rp::tierOfValue(c2, 7)), "3", "a tier's value from the ini");
+    expect(c2.readProfile ? "1" : "0", "0", "read = 0");
+    expect(std::to_string(rp::tierOfValue(c2, 9)), "4", "a tier's value from the ini");
     expect(std::to_string(rp::tierOfValue(c2, 99)), "-1", "a value no tier has");
     g.character = rp::kJason;
     g.wanted = 2;
-    g.profile = 3;
+    g.profile = 4;
     j = rp::activityJson(g, c2, 0);
     expectHas(j, "\"details\":\"Joue Jason\"", "custom details");
     expectHas(j, "\"state\":\"Little Cuba, Vice City · Recherché 2/5\"", "custom state with {level}");

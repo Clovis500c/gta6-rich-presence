@@ -9,14 +9,13 @@
 // <https://www.gnu.org/licenses/>.
 //
 // A ViceHook plugin (it runs under VODKA, larp, VIctory...). Shows the lead you play (Jason or Lucia), where you are in
-// Leonida, your wanted level and a conscience meter that the plugin works out from how you play.
+// Leonida, your wanted level and your criminal profile, read from the game.
 #include <ctime>
 #include <memory>
 
 #include "natives.h"  // main.h, types.h, nativecaller.h
 
 #include "discord_ipc.h"
-#include "discovery.h"
 #include "presence.h"
 
 static HMODULE g_module;
@@ -36,13 +35,14 @@ static std::wstring besideMe(const wchar_t* suffix) {
     return (dot == std::wstring::npos ? p : p.substr(0, dot)) + suffix;
 }
 
-// A stat of the game's: a stat id is two cells, the stat's hash and its scope (as ViceMenu reads the bank).
-static bool statInt(uint32_t stat, uint32_t scope, int64_t* value) {
-    alignas(16) uint64_t id[4] = {stat, scope};
-    alignas(16) int64_t out[2] = {};
-    if (!yes(STATS::STAT_ID_GET_INT(reinterpret_cast<Any>(id), reinterpret_cast<Any>(out)))) return false;
-    *value = static_cast<int32_t>(out[0]);
-    return true;
+// The game's criminal profile ("temperament") of a lead: the number the game's own table turns into a name. Native
+// 0x6FD083FFCF8D1155 is a plain getter (a hash table lookup, then the score's tier), cheap once a second. It returns
+// 6 for a key it has no profile for: then the lead's stat scope is tried, in case the game keys it by that.
+static int criminalProfile(uint32_t character) {
+    const int v = PLAYER::_0x6FD083FFCF8D1155(static_cast<Hash>(character));
+    if (v != 6) return v;
+    const uint32_t scope = character == rp::kLucia ? 0xB3634B85u : 0x25350E5Cu;
+    return PLAYER::_0x6FD083FFCF8D1155(static_cast<Hash>(scope));
 }
 
 static rp::Config loadConfig() {
@@ -58,7 +58,6 @@ static rp::Config loadConfig() {
 }
 
 static void onUnload() {
-    disc::stop();
     if (!g_ipc) return;
     g_ipc->setActivity("null");  // a reload clears the card; the new copy sets it again
     g_ipc->close();
@@ -77,12 +76,6 @@ static void scriptMain() {
     const long long start = static_cast<long long>(time(nullptr));
     rp::ProfileEstimate estimate;
     rp::ProfileEstimate::Second second;
-    int marks = 0;
-    if (cfg.discovery) {
-        const int n = disc::start();
-        logMsg("discovery mode: watching " + std::to_string(n) + " of 5 natives; F12 writes a snapshot");
-        showNotification("GTA6RichPresence discovery: open the pause menu's Jason and Lucia page, then press F12");
-    }
     int64_t lastProfileValue = INT64_MIN;
     bool wasDead = false;
     std::string sent, lastError;
@@ -118,27 +111,19 @@ static void scriptMain() {
             second.died = dead && !wasDead;
             wasDead = dead;
             estimate.update(second);
-            if (cfg.profileStat) {  // the game's own criminal profile, once its stat is known
-                const uint32_t scope = s.character == rp::kLucia ? cfg.profileScopeLucia : cfg.profileScopeJason;
-                int64_t v = 0;
-                if (statInt(cfg.profileStat, scope, &v)) {
-                    s.profile = rp::tierOfValue(cfg, v);
-                    if (v != lastProfileValue) {
-                        lastProfileValue = v;
-                        logMsg("criminal profile stat reads " + std::to_string(v) +
-                               (s.profile < 0 ? " (no tier has this value)" : ""));
-                    }
+            if (cfg.readProfile && (s.character == rp::kJason || s.character == rp::kLucia)) {
+                const int v = criminalProfile(s.character);
+                s.profile = rp::tierOfValue(cfg, v);
+                if (v != lastProfileValue) {
+                    lastProfileValue = v;
+                    logMsg(std::string(s.character == rp::kLucia ? "Lucia" : "Jason") + "'s criminal profile: " +
+                           std::to_string(v) + (s.profile < 0 ? " (no tier has it: the estimate shows instead)"
+                                                              : " = " + cfg.tiers[s.profile]));
                 }
             }
         }
         second = {};
         s.heat = estimate.heat();
-        if (cfg.discovery && disc::g_mark.exchange(false)) {
-            const char* who = s.character == rp::kJason ? "Jason" : s.character == rp::kLucia ? "Lucia" : "another model";
-            const bool ok = disc::writeMark(besideMe(L"-discovery.txt"), ++marks, who);
-            showNotification(ok ? ("GTA6RichPresence: snapshot #" + std::to_string(marks) + " saved").c_str()
-                                : "GTA6RichPresence: can't write the discovery file");
-        }
         const std::string activity = rp::activityJson(s, cfg, start);
 
         if (g_ipc->state() == DiscordIpc::State::Disconnected && (lastTry == 0 || now - lastTry > 15000)) {
