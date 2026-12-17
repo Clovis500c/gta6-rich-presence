@@ -60,7 +60,7 @@ Until the stat is configured, the plugin shows an estimate and marks it "(estima
 - It cools down when you behave.
 - Dying lowers it.
 
-The default tier names are Professional, Hardened, Violent, Psycho and Irredeemable. Guides disagree on the names, so they are editable in the `.ini`.
+The tier names are the game's own, read from its English text tables: Professional, Hardened, Violent, Psycho and Irredeemable (French: Professionnel, Endurci, Violent, Psychopathe, Irrécupérable). They are editable in the `.ini`.
 
 ### Finding the criminal profile stat
 
