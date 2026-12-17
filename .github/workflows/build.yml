@@ -1,0 +1,38 @@
+name: build
+
+on:
+  push:
+  pull_request:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B C:\b -A x64
+      - name: Build
+        run: cmake --build C:\b --config Release
+      - name: Test
+        run: C:\b\Release\presence_test.exe
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory dist | Out-Null
+          Copy-Item C:\b\Release\GTA6RichPresence.asi, C:\b\Release\rpc_test.exe, GTA6RichPresence.ini, README.md, LICENSE, NOTICE.md dist\
+          Copy-Item examples\GTA6RichPresence.fr.ini dist\
+          Compress-Archive -Path dist\* -DestinationPath GTA6RichPresence.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GTA6RichPresence
+          path: dist/
+      - name: Attach to the release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" GTA6RichPresence.zip --clobber
