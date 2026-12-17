@@ -43,7 +43,7 @@ Download the zip of the [latest release](https://github.com/Clovis500c/gta6-rich
    ```
    rpc_test.exe "path\to\GTA6RichPresence.ini"
    ```
-   This shows a sample card for 30 seconds. If Discord reports "Invalid Client ID", the ID is wrong.
+   This shows a sample card for 30 seconds, with a criminal profile picked at random. A second argument sets the seconds. If Discord reports "Invalid Client ID", the ID is wrong.
 5. Start the game. A notification "Discord Rich Presence connected" appears.
 
 If Discord is closed, the plugin retries every 15 seconds. The card updates at most every 5 seconds, which is Discord's limit.
